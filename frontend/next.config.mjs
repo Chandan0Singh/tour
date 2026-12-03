@@ -24,6 +24,14 @@ const nextConfig = {
         protocol: "https",
         hostname: "www.freepik.com",
       },
+      {
+        protocol: "https",
+        hostname: "blogger.googleusercontent.com",
+      },
+      {
+        protocol: "https",
+        hostname: "drive.google.com",
+      },
     ],
   },
 };

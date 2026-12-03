@@ -19,71 +19,65 @@ export default function DestinationPage() {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [retryCount, setRetryCount] = useState(0);
+    const [loadedState, setLoadedState] = useState(null);
+    const isLoading = loading || loadedState !== state;
 
     const stateName = state
         ? decodeURIComponent(state)
               .replace(/-/g, " ")
               .replace(/\b\w/g, (char) => char.toUpperCase())
         : "Destinations";
+    const stateQuery =
+        stateName === "Jammu And Kashmir" ? "Jammu & Kashmir" : stateName;
 
     useEffect(() => {
         if (!state) return;
 
-        fetchProducts();
-    }, [state]);
+        let active = true;
 
-    const fetchProducts = async () => {
-        try {
-            setLoading(true);
-            setError("");
-
-            const decodedState = decodeURIComponent(state);
-
-            const apiUrl = `${BACKEND_URL}/api/products/${decodedState}`;
-
-            console.log("Current state:", decodedState);
-            console.log("API URL:", apiUrl);
-
-            const res = await fetch(apiUrl, {
-                cache: "no-store",
-            });
-
-            if (!res.ok) {
-                throw new Error(
-                    `API request failed: ${res.status} ${res.statusText}`
-                );
-            }
-
-            const data = await res.json();
-
-            console.log("Full API response:", data);
-
-            if (Array.isArray(data)) {
-                setProducts(data);
-            } else if (Array.isArray(data?.data)) {
-                setProducts(data.data);
-            } else {
-                console.error(
-                    "Expected array but received:",
-                    data
+        (async () => {
+            try {
+                const query = new URLSearchParams({
+                    type: "Tour",
+                    state: stateQuery,
+                });
+                const res = await fetch(
+                    `${BACKEND_URL}/api/products/categories?${query}`,
+                    { cache: "no-store" },
                 );
 
-                setProducts([]);
+                if (!res.ok) {
+                    throw new Error(
+                        `API request failed: ${res.status} ${res.statusText}`,
+                    );
+                }
+
+                const data = await res.json();
+                if (active) {
+                    setProducts(
+                        Array.isArray(data?.products) ? data.products : [],
+                    );
+                    setError("");
+                }
+            } catch (err) {
+                if (active) {
+                    console.error("Failed to fetch tours:", err);
+                    setError("Unable to load tours.");
+                    setProducts([]);
+                }
+            } finally {
+                if (active) {
+                    setLoading(false);
+                    setLoadedState(state);
+                }
             }
+        })();
 
-        } catch (err) {
-            console.error(
-                "Failed to fetch products:",
-                err
-            );
-
-            setError("Unable to load destinations.");
-            setProducts([]);
-
-        } finally {
-            setLoading(false);
-        }
-    };
+        return () => {
+            active = false;
+        };
+    }, [state, stateQuery, retryCount]);
 
     return (
         <main className="min-h-screen bg-[#F8F5EE] text-[#2E2E2A]">
@@ -97,7 +91,7 @@ export default function DestinationPage() {
 
                     <div>
                         <p className="text-sm uppercase tracking-[0.2em] text-[#5E6B58]">
-                            Destinations
+                            Tours
                         </p>
 
                         <h2 className="mt-2 font-['Playfair_Display'] text-3xl md:text-4xl">
@@ -105,7 +99,7 @@ export default function DestinationPage() {
                         </h2>
                     </div>
 
-                    {!loading && !error && (
+                    {!isLoading && !error && (
                         <p className="text-gray-500">
                             {products.length}{" "}
                             {products.length === 1
@@ -118,7 +112,7 @@ export default function DestinationPage() {
                 </div>
 
                 {/* Loading */}
-                {loading && (
+                {isLoading && (
                     <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
                         {[1, 2, 3].map((item) => (
                             <ProductSkeleton key={item} />
@@ -127,7 +121,7 @@ export default function DestinationPage() {
                 )}
 
                 {/* Error */}
-                {!loading && error && (
+                {!isLoading && error && (
                     <div className="border border-[#E4E0D8] bg-white p-10 text-center">
 
                         <h2 className="font-['Playfair_Display'] text-2xl">
@@ -139,7 +133,11 @@ export default function DestinationPage() {
                         </p>
 
                         <button
-                            onClick={fetchProducts}
+                            onClick={() => {
+                                setLoading(true);
+                                setError("");
+                                setRetryCount((count) => count + 1);
+                            }}
                             className="mt-6 bg-[#5E6B58] px-6 py-3 text-white"
                         >
                             Try Again
@@ -149,7 +147,7 @@ export default function DestinationPage() {
                 )}
 
                 {/* Empty */}
-                {!loading &&
+                {!isLoading &&
                     !error &&
                     products.length === 0 && (
                         <div className="border border-[#E4E0D8] bg-white p-12 text-center">
@@ -164,17 +162,17 @@ export default function DestinationPage() {
                             </p>
 
                             <Link
-                                href="/destinations"
+                                href="/tours"
                                 className="mt-6 inline-block bg-[#5E6B58] px-6 py-3 text-white"
                             >
-                                View All Destinations
+                                View All Tours
                             </Link>
 
                         </div>
                     )}
 
                 {/* Products */}
-                {!loading &&
+                {!isLoading &&
                     !error &&
                     products.length > 0 && (
                         <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">

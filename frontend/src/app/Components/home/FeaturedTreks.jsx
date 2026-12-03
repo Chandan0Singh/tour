@@ -3,16 +3,47 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRef } from "react";
+import { toDisplayImageUrl } from "@/lib/imageUrl";
 
-export default function FeaturedTreks({ data }) {
+const FALLBACK_IMAGE =
+  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=700";
+
+function getProductImage(product) {
+  const image = product?.bannerImage?.trim()
+    ? product.bannerImage
+    : product?.images?.find(
+        (item) => typeof item?.url === "string" && item.url.trim(),
+      )?.url;
+
+  return toDisplayImageUrl(image) || FALLBACK_IMAGE;
+}
+
+function hasProductImage(product) {
+  return Boolean(
+    product?.bannerImage?.trim() ||
+      product?.images?.some(
+        (item) => typeof item?.url === "string" && item.url.trim(),
+      ),
+  );
+}
+
+export default function FeaturedTreks({
+  data,
+  tours = [],
+  tourPackagesImage,
+}) {
   const carouselRef = useRef(null);
+  const trek = data?.find((item) => item.type?.toLowerCase() === "trek") || data?.[0];
+  const tourProducts = tours.filter((item) => item.type?.toLowerCase() === "tour");
+  const tour =
+    tourProducts.find(hasProductImage) || tourProducts[0] || tours[0];
   const experiences = [
-    { title: "Treks", text: "Explore the best Himalayan treks", image: data?.[0]?.bannerImage, href: "/treks" },
-    { title: "Tour Packages", text: "Scenic tours & family vacations", image: data?.[1]?.bannerImage, href: "/tours" },
-    { title: "Camping", text: "Stay close to nature under the stars", image: data?.[2]?.bannerImage },
-    { title: "Bike Trips", text: "Epic road trips for thrill seekers", image: data?.[3]?.bannerImage },
-    { title: "Weekend Getaways", text: "Short trips, big memories", image: data?.[0]?.bannerImage },
-    { title: "Custom Trips", text: "Customized itineraries just for you", image: data?.[1]?.bannerImage },
+    { title: "Treks", text: "Explore the best Himalayan treks", image: getProductImage(trek), href: "/treks" },
+    { title: "Tour Packages", text: "Scenic tours & family vacations", image: toDisplayImageUrl(tourPackagesImage) || FALLBACK_IMAGE, href: "/tours" },
+    { title: "Camping", text: "Stay close to nature under the stars", image: getProductImage(data?.[2]) },
+    { title: "Bike Trips", text: "Epic road trips for thrill seekers", image: getProductImage(data?.[3]) },
+    { title: "Weekend Getaways", text: "Short trips, big memories", image: getProductImage(trek) },
+    { title: "Custom Trips", text: "Customized itineraries", image: getProductImage(tour) },
   ];
 
   const scrollCarousel = (direction) => {
@@ -46,12 +77,28 @@ export default function FeaturedTreks({ data }) {
             <article className="experience-card" key={item.title}>
               {item.href ? (
                 <Link href={item.href} aria-label={`Explore ${item.title}`}>
-                  <img src={item.image || "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=700"} alt={item.title} />
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    onError={(event) => {
+                      if (event.currentTarget.dataset.fallbackApplied) return;
+                      event.currentTarget.dataset.fallbackApplied = "true";
+                      event.currentTarget.src = FALLBACK_IMAGE;
+                    }}
+                  />
                   <div><h3>{item.title}</h3><p>{item.text}</p><span className="round-arrow"><ArrowRight size={13} /></span></div>
                 </Link>
               ) : (
                 <>
-                  <img src={item.image || "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=700"} alt={item.title} />
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    onError={(event) => {
+                      if (event.currentTarget.dataset.fallbackApplied) return;
+                      event.currentTarget.dataset.fallbackApplied = "true";
+                      event.currentTarget.src = FALLBACK_IMAGE;
+                    }}
+                  />
                   <div><h3>{item.title}</h3><p>{item.text}</p><span className="round-arrow"><ArrowRight size={13} /></span></div>
                 </>
               )}

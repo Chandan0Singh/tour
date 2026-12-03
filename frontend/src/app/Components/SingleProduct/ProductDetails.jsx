@@ -10,19 +10,75 @@ import {
   CheckCircle2,
   XCircle,
   Backpack,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toDisplayImageUrl } from "@/lib/imageUrl";
+
+const FALLBACK_IMAGE =
+  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1600";
 
 export default function ProductDetails({ product }) {
   const pathname = usePathname();
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [failedImages, setFailedImages] = useState([]);
 
   const basePath = `/${pathname.split("/")[1]}`;
   const faqs = (Array.isArray(product?.faqs) ? product.faqs : []).filter(
     (faq) => faq?.question?.trim() && faq?.answer?.trim(),
   );
+  const productImages = [
+    product?.bannerImage,
+    ...(Array.isArray(product?.images)
+      ? product.images.map((image) =>
+          typeof image === "string" ? image : image?.url,
+        )
+      : []),
+    ...(Array.isArray(product?.gallery) ? product.gallery : []),
+  ]
+    .map(toDisplayImageUrl)
+    .filter(Boolean);
+  const uniqueProductImages = [...new Set(productImages)];
+  const availableHeroImages = uniqueProductImages.filter(
+    (image) => !failedImages.includes(image),
+  );
+  const heroImages = availableHeroImages.length
+    ? availableHeroImages
+    : [FALLBACK_IMAGE];
+  const activeImageIndex = Math.min(
+    currentImageIndex,
+    heroImages.length - 1,
+  );
+  const heroImage = heroImages[activeImageIndex] || FALLBACK_IMAGE;
+  const galleryImages = uniqueProductImages
+    .filter((image) => image !== toDisplayImageUrl(product?.bannerImage))
+    .filter((image) => !failedImages.includes(image));
+  const hasGalleryEntries =
+    (Array.isArray(product?.images) && product.images.length > 0) ||
+    (Array.isArray(product?.gallery) && product.gallery.length > 0);
+
+  useEffect(() => {
+    if (heroImages.length <= 1) return undefined;
+
+    const interval = setInterval(() => {
+      setCurrentImageIndex((previous) => (previous + 1) % heroImages.length);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [heroImages.length]);
 
   if (!product) return null;
+
+  const handleImageError = (image) => {
+    if (image === FALLBACK_IMAGE) return;
+    setFailedImages((failed) =>
+      failed.includes(image) ? failed : [...failed, image],
+    );
+    setCurrentImageIndex(0);
+  };
 
   return (
     <main className="bg-white text-gray-900">
@@ -30,12 +86,60 @@ export default function ProductDetails({ product }) {
       <section className="relative">
         <div className="h-[420px] w-full overflow-hidden">
           <img
-            src={product.bannerImage}
+            key={heroImage}
+            src={heroImage}
             alt={product.title}
             className="h-full w-full object-cover"
+            onError={() => handleImageError(heroImage)}
           />
 
           <div className="absolute inset-0 bg-black/40" />
+
+          {heroImages.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Show previous image"
+                onClick={() =>
+                  setCurrentImageIndex(
+                    (activeImageIndex - 1 + heroImages.length) %
+                      heroImages.length,
+                  )
+                }
+                className="absolute left-4 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/40 p-3 text-white hover:bg-black/60"
+              >
+                <ChevronLeft size={24} />
+              </button>
+              <button
+                type="button"
+                aria-label="Show next image"
+                onClick={() =>
+                  setCurrentImageIndex(
+                    (activeImageIndex + 1) % heroImages.length,
+                  )
+                }
+                className="absolute right-4 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/40 p-3 text-white hover:bg-black/60"
+              >
+                <ChevronRight size={24} />
+              </button>
+              <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+                {heroImages.map((image, index) => (
+                  <button
+                    key={image}
+                    type="button"
+                    aria-label={`Show image ${index + 1}`}
+                    aria-current={activeImageIndex === index}
+                    onClick={() => setCurrentImageIndex(index)}
+                    className={`h-2 rounded-full transition-all ${
+                      activeImageIndex === index
+                        ? "w-8 bg-white"
+                        : "w-2 bg-white/60"
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
 
           <div className="absolute inset-0 flex items-end">
             <div className="mx-auto w-full max-w-7xl px-6 pb-12">
@@ -292,20 +396,28 @@ export default function ProductDetails({ product }) {
             )}
 
             {/* Gallery */}
-            {product.gallery?.length > 0 && (
+            {hasGalleryEntries && (
               <section className="mt-12">
                 <h2 className="text-2xl font-bold">Gallery</h2>
 
-                <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                  {product.gallery.map((image, index) => (
-                    <img
-                      key={index}
-                      src={image}
-                      alt={`${product.title} ${index + 1}`}
-                      className="h-64 w-full rounded-xl object-cover"
-                    />
-                  ))}
-                </div>
+                {galleryImages.length > 0 ? (
+                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                    {galleryImages.map((image, index) => (
+                      <img
+                        key={index}
+                        src={image}
+                        alt={`${product.title} ${index + 1}`}
+                        className="h-64 w-full rounded-xl object-cover"
+                        onError={() => handleImageError(image)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-4 text-gray-600">
+                    No usable gallery images. Add direct image links in the
+                    package&apos;s Media settings.
+                  </p>
+                )}
               </section>
             )}
           </div>

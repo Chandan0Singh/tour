@@ -3,6 +3,10 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRef } from "react";
+import { toDisplayImageUrl } from "@/lib/imageUrl";
+
+const FALLBACK_IMAGE =
+  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=900";
 
 export default function HomeImageCarousel({ items = [], label }) {
   const trackRef = useRef(null);
@@ -44,7 +48,16 @@ export default function HomeImageCarousel({ items = [], label }) {
               key={item.id || `${item.title}-${index}`}
               aria-label={item.title}
             >
-              <img src={item.image} alt={item.title} loading="lazy" />
+              <img
+                src={toDisplayImageUrl(item.image) || FALLBACK_IMAGE}
+                alt={item.title}
+                loading="lazy"
+                onError={(event) => {
+                  if (event.currentTarget.dataset.fallbackApplied) return;
+                  event.currentTarget.dataset.fallbackApplied = "true";
+                  event.currentTarget.src = FALLBACK_IMAGE;
+                }}
+              />
               <span className="home-image-card__shade" />
               <span className="home-image-card__caption">
                 {Icon && <Icon size={24} strokeWidth={1.8} aria-hidden="true" />}

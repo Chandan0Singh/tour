@@ -37,9 +37,13 @@ export default function Home() {
   return (
     <>
       <Hero data={data.home} />
-      <FeaturedTreks data={data.featuredTreks} />
-      <PopularPackages data={data.featuredTours} />
-      <TopDestinations data={data.topDestinations} />
+      <FeaturedTreks
+        data={data.featuredTreks}
+        tours={data.featuredTours}
+        tourPackagesImage={data.home?.tourPackagesImage}
+      />
+      <PopularPackages data={data.featuredTreks} />
+      <TopDestinations data={data.featuredTours} />
       {/* <BestSellers /> */}
       <Testimonials />
       <Blogs data = {data.latestBlogs} />

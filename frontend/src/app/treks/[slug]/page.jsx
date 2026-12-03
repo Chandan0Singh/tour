@@ -42,50 +42,62 @@ export default function DestinationPage() {
             (async () => {
                 try {
                     const decodedState = decodeURIComponent(state);
+                    const query = new URLSearchParams({
+                        type: "Trek",
+                        state: stateName,
+                    });
                     const res = await fetch(
-                        `${BACKEND_URL}/api/products/${decodedState}`,
+                        `${BACKEND_URL}/api/products/categories?${query}`,
                         { cache: "no-store" },
                     );
 
                     if (!res.ok) {
-                        if (res.status === 404) {
-                            const productResponse = await fetch(
-                                `${BACKEND_URL}/api/products/singleProduct/${encodeURIComponent(decodedState)}`,
-                                { cache: "no-store" },
-                            );
-                            const productData = await productResponse.json();
+                        throw new Error(`API request failed: ${res.status} ${res.statusText}`);
+                    }
 
-                            if (productResponse.ok && productData.success && productData.product) {
-                                const product = productData.product;
-                                const stateSlug = String(product.state || product.destination || "destination")
+                    const data = await res.json();
+                    const trekProducts = Array.isArray(data?.products)
+                        ? data.products
+                        : [];
+
+                    if (trekProducts.length === 0) {
+                        const productResponse = await fetch(
+                            `${BACKEND_URL}/api/products/singleProduct/${encodeURIComponent(decodedState)}`,
+                            { cache: "no-store" },
+                        );
+
+                        if (productResponse.ok) {
+                            const productData = await productResponse.json();
+                            const product = productData?.product;
+
+                            if (productData.success && product) {
+                                const route =
+                                    product.type?.toLowerCase() === "tour"
+                                        ? "tours"
+                                        : "treks";
+                                const stateSlug = String(
+                                    product.state || product.destination || "destination",
+                                )
                                     .trim()
                                     .toLowerCase()
                                     .replace(/\s+/g, "-");
                                 const productSlug = product.slug || product._id;
 
-                                window.location.replace(`/treks/${stateSlug}/${productSlug}`);
+                                window.location.replace(
+                                    `/${route}/${stateSlug}/${productSlug}`,
+                                );
                                 return;
                             }
                         }
-
-                        throw new Error(`API request failed: ${res.status} ${res.statusText}`);
                     }
 
-                    const data = await res.json();
-
                     if (active) {
-                        if (Array.isArray(data)) {
-                            setProducts(data);
-                        } else if (Array.isArray(data?.data)) {
-                            setProducts(data.data);
-                        } else {
-                            setProducts([]);
-                        }
+                        setProducts(trekProducts);
                     }
                 } catch (err) {
                     console.error("Failed to fetch products:", err);
                     if (active) {
-                        setError("Unable to load destinations.");
+                        setError("Unable to load treks.");
                         setProducts([]);
                     }
                 } finally {
@@ -96,7 +108,7 @@ export default function DestinationPage() {
             return () => {
                 active = false;
             };
-        }, [state, retryCount]);
+        }, [state, stateName, retryCount]);
 
     return (
         <main className="min-h-screen bg-[#F8F5EE] text-[#2E2E2A]">
@@ -110,11 +122,11 @@ export default function DestinationPage() {
 
                     <div>
                         <p className="text-sm uppercase tracking-[0.2em] text-[#5E6B58]">
-                            Destinations
+                            Treks
                         </p>
 
                         <h2 className="mt-2 font-['Playfair_Display'] text-3xl md:text-4xl">
-                            Tours in {stateName}
+                            Treks in {stateName}
                         </h2>
                     </div>
 
@@ -122,8 +134,8 @@ export default function DestinationPage() {
                         <p className="text-gray-500">
                             {products.length}{" "}
                             {products.length === 1
-                                ? "tour"
-                                : "tours"}{" "}
+                                ? "trek"
+                                : "treks"}{" "}
                             available
                         </p>
                     )}
@@ -172,19 +184,19 @@ export default function DestinationPage() {
                         <div className="border border-[#E4E0D8] bg-white p-12 text-center">
 
                             <h2 className="font-['Playfair_Display'] text-3xl">
-                                No Tours Found
+                                No Treks Found
                             </h2>
 
                             <p className="mt-3 text-gray-500">
-                                We couldn&apos;t find any tours in{" "}
+                                We couldn&apos;t find any treks in{" "}
                                 {stateName}.
                             </p>
 
                             <Link
-                                href="/destinations"
+                                href="/treks"
                                 className="mt-6 inline-block bg-[#5E6B58] px-6 py-3 text-white"
                             >
-                                View All Destinations
+                                View All Treks
                             </Link>
 
                         </div>

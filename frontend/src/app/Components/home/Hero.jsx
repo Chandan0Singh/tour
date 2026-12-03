@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
+import { toDisplayImageUrl } from "@/lib/imageUrl";
 
 const HERO_IMAGES = [
   "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2000",
@@ -22,7 +23,7 @@ export default function Hero({ data }) {
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const slides = [
-    hero?.backgroundImage || HERO_IMAGES[0],
+    toDisplayImageUrl(hero?.backgroundImage) || HERO_IMAGES[0],
     ...HERO_IMAGES.slice(1),
   ];
 

@@ -181,6 +181,7 @@ button {
 .tour-section-heading { text-align: center; }
 .tour-section-heading .tour-kicker { justify-content: center; }
 .experience-section-heading { margin-bottom: 16px; }
+.experience-section-heading .tour-kicker { width: fit-content; margin-inline: auto; }
 .experience-carousel { position: relative; width: min(1520px, calc(100% - 72px)); margin: 0 auto; }
 .experience-grid { display: flex; gap: 20px; overflow-x: auto; padding: 6px 6px 18px; scroll-behavior: smooth; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .experience-grid::-webkit-scrollbar { display: none; }

@@ -5,6 +5,23 @@ import Link from "next/link";
 import Image from "next/image";
 import { BACKEND_URL } from "@/keyword";
 
+const getProductHref = (item) => {
+  const route = {
+    tour: "tours",
+    trek: "treks",
+  }[item.type?.toLowerCase()];
+
+  if (!route) return `/destinations/${item.slug}`;
+
+  const stateSlug = String(item.state || item.destination || "destination")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+  const productSlug = item.slug || item._id;
+
+  return `/${route}/${stateSlug}/${productSlug}`;
+};
+
 export default function DestinationsPage() {
   const [destinations, setDestinations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -57,7 +74,7 @@ export default function DestinationsPage() {
           {destinations.map((item) => (
             <Link
               key={item._id}
-              href={`/destinations/${item.slug}`}
+              href={getProductHref(item)}
               className="bg-white rounded-xl overflow-hidden shadow hover:shadow-xl transition"
             >
               <div className="relative h-64">

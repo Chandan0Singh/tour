@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import axios from "axios";
 import { BACKEND_URL } from "@/keyword";
+import { toDisplayImageUrl } from "@/lib/imageUrl";
 
 const categories = [
   "All Tours",
@@ -75,6 +76,8 @@ const testimonials = [
 ];
 
 const FALLBACK_IMAGE = "https://picsum.photos/seed/tourfallback/800/600";
+const TOURS_HERO_FALLBACK =
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600";
 
 function TourCard({ tour, isWishlisted, onToggleWishlist }) {
   const image = tour?.bannerImage || tour?.images?.[0]?.url || FALLBACK_IMAGE;
@@ -189,6 +192,7 @@ function TourCard({ tour, isWishlisted, onToggleWishlist }) {
 
 export default function ToursPage() {
   const [wishlist, setWishlist] = useState([]);
+  const [heroImage, setHeroImage] = useState(TOURS_HERO_FALLBACK);
 
   const [tours, setTours] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -197,6 +201,32 @@ export default function ToursPage() {
   const [activeCategory, setActiveCategory] = useState("All Tours");
   const [budget, setBudget] = useState(18000);
   const [sortBy, setSortBy] = useState("Popularity");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchHeroImage = async () => {
+      try {
+        const response = await fetch(`${BACKEND_URL}/api/home`);
+        if (!response.ok) {
+          throw new Error(`Failed to fetch home settings: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const image = toDisplayImageUrl(data?.home?.toursPageHeroImage);
+        if (!cancelled && image) setHeroImage(image);
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Failed to load Tours page hero image:", error);
+        }
+      }
+    };
+
+    fetchHeroImage();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const toggleWishlist = (id) =>
     setWishlist((prev) =>
@@ -328,10 +358,15 @@ export default function ToursPage() {
         {/* HERO */}
         <section className="relative flex h-[65vh] items-center justify-center overflow-hidden">
           <img
-            src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600"
+            src={heroImage}
             alt="Scenic tour destination"
             className="absolute inset-0 h-full w-full scale-105 object-cover"
             style={{ animation: "subtleZoom 12s ease-in-out infinite alternate" }}
+            onError={(event) => {
+              if (event.currentTarget.dataset.fallbackApplied) return;
+              event.currentTarget.dataset.fallbackApplied = "true";
+              event.currentTarget.src = TOURS_HERO_FALLBACK;
+            }}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/50 to-black/70" />
           <div className="relative z-10 mx-auto max-w-4xl px-6 text-center text-white">

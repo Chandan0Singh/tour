@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { toDisplayImageUrl } from "@/lib/imageUrl";
+
+const FALLBACK_IMAGE =
+  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=900";
 
 export default function ProductCard({ product }) {
 
   const pathname = usePathname();
-  
-    const basePath = `/${pathname.split("/")[1]}`
   const {
     _id,
     slug,
@@ -33,11 +35,11 @@ export default function ProductCard({ product }) {
   } = product;
 
   const firstImage =
+    bannerImage ||
     images?.[0]?.url ||
     images?.[0] ||
     gallery?.[0]?.url ||
     gallery?.[0] ||
-    bannerImage ||
     "/placeholder.jpg";
 
   const finalPrice = discountPrice || price || 0;
@@ -48,22 +50,13 @@ export default function ProductCard({ product }) {
     ? Math.round(((price - discountPrice) / price) * 100)
     : 0;
 
-  // const stateSlug = String(
-  //     state || destination || "destination"
-  // )
-  //     .trim()
-  //     .toLowerCase()
-  //     .replace(/\s+/g, "-");
-
-  // const productSlug = slug || _id;
-
-  // const detailUrl = `/destinations/${stateSlug}/${productSlug}`;
-
   const routeMap = {
     tour: "tours",
     trek: "treks",
     destination: "destinations",
   };
+  const currentRoute = pathname.split("/")[1] || "destinations";
+  const basePath = `/${routeMap[type?.trim().toLowerCase()] || currentRoute}`;
 
   const stateSlug = String(state || destination || "destination")
     .trim()
@@ -80,9 +73,17 @@ export default function ProductCard({ product }) {
       <Link href={detailUrl} className="block">
         <div className="relative h-[260px] overflow-hidden bg-gray-100">
           <img
-            src={firstImage}
-            alt={title || "Tour"}
+            src={toDisplayImageUrl(firstImage) || FALLBACK_IMAGE}
+            alt={
+              title ||
+              (type?.toLowerCase() === "trek" ? "Trek" : "Tour")
+            }
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            onError={(event) => {
+              if (event.currentTarget.dataset.fallbackApplied) return;
+              event.currentTarget.dataset.fallbackApplied = "true";
+              event.currentTarget.src = FALLBACK_IMAGE;
+            }}
           />
 
           <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/10" />
@@ -196,7 +197,11 @@ export default function ProductCard({ product }) {
             href={detailUrl}
             className="bg-[#5E6B58] px-5 py-3 text-sm uppercase tracking-wider text-white transition-colors hover:bg-[#4d5949]"
           >
-            View Tour
+            {type?.toLowerCase() === "trek"
+              ? "View Trek"
+              : type?.toLowerCase() === "tour"
+                ? "View Tour"
+                : "View Details"}
           </Link>
         </div>
 

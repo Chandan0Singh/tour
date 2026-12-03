@@ -2,6 +2,16 @@ const mongoose = require("mongoose");
 
 const homeSchema = new mongoose.Schema(
   {
+    toursPageHeroImage: {
+      type: String,
+      default: "",
+    },
+
+    tourPackagesImage: {
+      type: String,
+      default: "",
+    },
+
     hero: {
       title: {
         type: String,

@@ -24,8 +24,16 @@ export default function DestinationHero({ stateName }) {
                     `${BACKEND_URL}/api/destinations/${slug}`
                 );
 
+                if (response.status === 404) {
+                    setDestination(null);
+                    setCurrentImage(0);
+                    return;
+                }
+
                 if (!response.ok) {
-                    throw new Error("Destination not found");
+                    throw new Error(
+                        `Failed to fetch destination: ${response.status}`
+                    );
                 }
 
                 const data = await response.json();

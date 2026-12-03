@@ -132,7 +132,7 @@ function TrekCard({ trek }) {
         <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
           {trek.altitude ? (
             <span className="flex items-center gap-1">
-              ⛰️ {trek.altitude.toLocaleString()}m
+              ⛰️ {trek.altitude.toLocaleString()} ft
             </span>
           ) : (
             <span className="flex items-center gap-1">

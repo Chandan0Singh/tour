@@ -7,6 +7,11 @@ import { BACKEND_URL } from "@/keyword";
 
 const API = `${BACKEND_URL}/api/products`;
 
+const isPreviewableImageUrl = (url) =>
+  typeof url === "string" &&
+  url.trim() !== "" &&
+  !/^https?:\/\/drive\.google\.com\/drive\/folders(?:\/|$)/i.test(url);
+
 export default function PackagesPage() {
   const [packages, setPackages] = useState([]);
   const [destinations, setDestinations] = useState([]);
@@ -212,16 +217,23 @@ export default function PackagesPage() {
                 <tr key={item._id} className="border-t hover:bg-gray-50">
                   <td className="px-5 py-4">
                     <div className="relative h-16 w-24 rounded overflow-hidden">
-                      <Image
-                        src={
-                          item.bannerImage ||
-                          item.images?.[0]?.url ||
-                          "/placeholder.jpg"
-                        }
-                        fill
-                        alt={item.title}
-                        className="object-cover"
-                      />
+                      {isPreviewableImageUrl(
+                        item.bannerImage || item.images?.[0]?.url,
+                      ) ? (
+                        <Image
+                          src={item.bannerImage || item.images?.[0]?.url}
+                          fill
+                          alt={item.title}
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div
+                          className="flex h-full w-full items-center justify-center bg-gray-100 text-xs text-gray-500"
+                          title="Google Drive folder links are not image files"
+                        >
+                          No preview
+                        </div>
+                      )}
                     </div>
                   </td>
 

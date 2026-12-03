@@ -7,6 +7,8 @@ const API = `${BACKEND_URL}/api/home`;
 
 export default function AdminHomePage() {
   const [formData, setFormData] = useState({
+    toursPageHeroImage: "",
+    tourPackagesImage: "",
     hero: {
       title: "",
       subtitle: "",
@@ -144,6 +146,10 @@ export default function AdminHomePage() {
             placeholder="Background Image URL"
             className="w-full border rounded-lg p-3"
           />
+          <p className="text-sm text-gray-500">
+            Use a direct image URL or a shared Google Drive file link. Drive
+            folder links will not display.
+          </p>
 
           <input
             type="text"
@@ -163,6 +169,54 @@ export default function AdminHomePage() {
             className="w-full border rounded-lg p-3"
           />
 
+        </div>
+
+        {/* Tours Listing Hero Image */}
+        <div className="bg-white rounded-xl shadow p-6 space-y-4">
+          <h2 className="text-xl font-semibold">
+            Tours Page Hero Image
+          </h2>
+          <p className="text-sm text-gray-500">
+            This image appears behind “Explore Tours” on the Tours page.
+            Paste a direct image URL or a shared Google Drive file link.
+          </p>
+          <input
+            type="text"
+            name="toursPageHeroImage"
+            value={formData.toursPageHeroImage || ""}
+            onChange={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                toursPageHeroImage: e.target.value,
+              }))
+            }
+            placeholder="Tours page hero image URL"
+            className="w-full border rounded-lg p-3"
+          />
+        </div>
+
+        {/* Experience Card Images */}
+        <div className="bg-white rounded-xl shadow p-6 space-y-4">
+          <h2 className="text-xl font-semibold">
+            Tour Packages Card Image
+          </h2>
+          <p className="text-sm text-gray-500">
+            Set this separately from any individual tour or trek package.
+            Paste a direct image URL or a shared Google Drive file link.
+          </p>
+          <input
+            type="text"
+            name="tourPackagesImage"
+            value={formData.tourPackagesImage || ""}
+            onChange={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                tourPackagesImage: e.target.value,
+              }))
+            }
+            placeholder="Tour Packages card image URL"
+            className="w-full border rounded-lg p-3"
+          />
         </div>
 
         {/* Stats */}

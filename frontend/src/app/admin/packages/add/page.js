@@ -617,7 +617,10 @@ export default function AddPackagePage() {
             </div>
           </div>
 
-          <Field label="Banner Image URL">
+          <Field
+            label="Banner Image URL"
+            hint="Use a direct image URL or a shared Google Drive file link. Google Drive folder links will not display."
+          >
             <TextInput
               value={formData.bannerImage}
               onChange={(e) => setField("bannerImage", e.target.value)}

@@ -1,6 +1,9 @@
 import React from "react";
 import { FaArrowRight, FaCalendarAlt } from "react-icons/fa";
 
+const FALLBACK_IMAGE =
+  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=900";
+
 const Blogs = ({ data = [] }) => {
 
   return (
@@ -32,7 +35,7 @@ const Blogs = ({ data = [] }) => {
             >
               <div className="overflow-hidden">
                 <img
-                  src={blog.bannerImage}
+                  src={blog.bannerImage || FALLBACK_IMAGE}
                   alt={blog.title}
                   className="w-full h-64 object-cover hover:scale-110 transition duration-500"
                 />

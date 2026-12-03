@@ -82,13 +82,14 @@ function SectionCard({ title, children }) {
   );
 }
 
-function Field({ label, children, required = false }) {
+function Field({ label, children, required = false, hint }) {
   return (
     <div>
       <label className="mb-2 block text-sm font-medium text-gray-700">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       {children}
+      {hint && <p className="mt-1 text-xs text-gray-500">{hint}</p>}
     </div>
   );
 }
@@ -943,7 +944,10 @@ export default function EditPackagePage() {
 
             <div className="space-y-6">
 
-              <Field label="Banner Image">
+              <Field
+                label="Banner Image"
+                hint="Use a direct image URL or a shared Google Drive file link. Google Drive folder links will not display."
+              >
                 <Input
                   value={formData.bannerImage}
                   onChange={(e) =>
