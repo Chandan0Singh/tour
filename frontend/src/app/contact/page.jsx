@@ -56,7 +56,9 @@ export default function ContactPage() {
   return (
     <>
       {/* Hero Section */}
-<section className="relative h-[42vh] min-h-[340px] overflow-hidden flex items-center justify-center bg-[#1B5E20]">
+
+{/* Hero Section */}
+<section className="relative h-[30vh] min-h-[220px] max-h-[300px] overflow-hidden flex items-center justify-center bg-[#1B5E20]">
 
   {/* Background Image */}
   <img
@@ -65,45 +67,40 @@ export default function ContactPage() {
     className="absolute inset-0 w-full h-full object-cover"
   />
 
-  {/* Theme-matched Green Overlay */}
+  {/* Green Overlay */}
   <div className="absolute inset-0 bg-gradient-to-r from-[#123D20]/85 via-[#1B5E20]/65 to-[#1B5E20]/45" />
 
-  {/* Subtle Bottom Shade */}
+  {/* Bottom Shade */}
   <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
 
   {/* Hero Content */}
   <div className="relative z-10 text-center text-white px-5 max-w-3xl mx-auto">
 
-    {/* Eyebrow */}
-    <div className="flex items-center justify-center gap-3 mb-4">
-      <span className="w-8 h-[2px] bg-[#FF9800]" />
-
+    <div className="flex items-center justify-center gap-3 mb-3">
+      <span className="w-7 h-[2px] bg-[#FF9800]" />
       <span className="text-[#A5D6A7] text-xs md:text-sm uppercase tracking-[0.18em] font-medium">
         Get In Touch
       </span>
-
-      <span className="w-8 h-[2px] bg-[#FF9800]" />
+      <span className="w-7 h-[2px] bg-[#FF9800]" />
     </div>
 
-    {/* Heading */}
     <h1
-      className="text-4xl sm:text-5xl md:text-6xl font-bold mb-4"
+      className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3"
       style={{ fontFamily: "var(--font-display)" }}
     >
       Contact Us
     </h1>
 
-    {/* Accent */}
-    <div className="w-14 h-1 bg-[#FF9800] rounded-full mx-auto mb-5" />
+    <div className="w-12 h-1 bg-[#FF9800] rounded-full mx-auto mb-3" />
 
-    {/* Description */}
-    <p className="text-lg md:text-base text-white max-w-xl mx-auto leading-7">
+    <p className="text-sm sm:text-base text-white max-w-xl mx-auto leading-relaxed">
       Have questions about your next adventure?
       Let us help you plan a memorable journey into nature.
     </p>
 
   </div>
 </section>
+
 
       {/* Contact Section */}
       <section className="py-20 bg-[#F4F1EA]">
