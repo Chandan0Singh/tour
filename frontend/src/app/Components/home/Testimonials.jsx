@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { FaStar, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
 const testimonials = [
@@ -29,24 +29,49 @@ const testimonials = [
     review:
       "Highly recommended! Great service, premium stays, and unforgettable mountain views.",
   },
+  {
+    id: 4,
+    name: "Neha Gupta",
+    location: "Jaipur",
+    image: "https://randomuser.me/api/portraits/women/68.jpg",
+    review:
+      "Amazing trip planning and excellent hospitality. Everything was smooth from booking to the end of the journey.",
+  },
+  {
+    id: 5,
+    name: "Vikas Kumar",
+    location: "Noida",
+    image: "https://randomuser.me/api/portraits/men/75.jpg",
+    review:
+      "A wonderful experience! The team was professional, friendly, and made our mountain trip memorable.",
+  },
 ];
 
 const Testimonials = () => {
   const [current, setCurrent] = useState(0);
 
-  const prevSlide = () => {
-    setCurrent((prev) =>
-      prev === 0 ? testimonials.length - 1 : prev - 1
-    );
-  };
-
   const nextSlide = () => {
-    setCurrent((prev) =>
-      prev === testimonials.length - 1 ? 0 : prev + 1
+    setCurrent((prev) => (prev + 1) % testimonials.length);
+  };
+
+  const prevSlide = () => {
+    setCurrent(
+      (prev) => (prev - 1 + testimonials.length) % testimonials.length
     );
   };
 
-  const item = testimonials[current];
+  // Auto slide every 5 seconds on mobile only
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+
+    if (!mediaQuery.matches) return;
+
+    const interval = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % testimonials.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <section className="bg-[#F4F1EA] py-20 overflow-hidden">
@@ -72,62 +97,76 @@ const Testimonials = () => {
         </div>
 
         {/* Slider */}
-        <div className="max-w-3xl mx-auto">
+        <div className="relative max-w-6xl mx-auto">
 
-          {/* Review Card */}
-          <div
-            key={item.id}
-            className="bg-white rounded-3xl p-8 md:p-12 shadow-lg text-center transition-all duration-500"
-          >
-            {/* Stars */}
-            <div className="flex justify-center gap-1 text-[#FF9800] mb-6">
-              {[...Array(5)].map((_, i) => (
-                <FaStar key={i} size={20} />
-              ))}
-            </div>
+          {/* Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[0, 1, 2].map((offset) => {
+              const item =
+                testimonials[(current + offset) % testimonials.length];
 
-            {/* Review */}
-            <p className="text-gray-600 text-lg md:text-xl leading-relaxed mb-10">
-              "{item.review}"
-            </p>
+              return (
+                <div
+                  key={item.id}
+                  className={`bg-white rounded-3xl p-8 shadow-lg hover:-translate-y-2 transition-all duration-300 ${
+                    offset === 2 ? "hidden lg:block" : ""
+                  } ${
+                    offset === 1 ? "hidden md:block" : ""
+                  }`}
+                >
+                  {/* Stars */}
+                  <div className="flex gap-1 text-[#FF9800] mb-5">
+                    {[...Array(5)].map((_, i) => (
+                      <FaStar key={i} />
+                    ))}
+                  </div>
 
-            {/* User */}
-            <div className="flex items-center justify-center gap-4">
-              <img
-                src={item.image}
-                alt={item.name}
-                className="w-16 h-16 rounded-full object-cover border-2 border-[#A5D6A7]"
-              />
+                  {/* Review */}
+                  <p className="text-gray-600 leading-relaxed mb-8 min-h-[110px]">
+                    "{item.review}"
+                  </p>
 
-              <div className="text-left">
-                <h4 className="font-semibold text-lg text-[#1B5E20]">
-                  {item.name}
-                </h4>
-                <p className="text-sm text-gray-500">
-                  {item.location}
-                </p>
-              </div>
-            </div>
+                  {/* User */}
+                  <div className="flex items-center gap-4">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-14 h-14 rounded-full object-cover border-2 border-[#A5D6A7]"
+                    />
+
+                    <div>
+                      <h4 className="font-semibold text-[#1B5E20]">
+                        {item.name}
+                      </h4>
+                      <p className="text-sm text-gray-500">
+                        {item.location}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Navigation */}
-          <div className="flex items-center justify-center gap-8 mt-10">
+          <div className="flex items-center justify-center gap-8 mt-12">
 
+            {/* Previous */}
             <button
               onClick={prevSlide}
-              aria-label="Previous testimonial"
+              aria-label="Previous testimonials"
               className="w-12 h-12 rounded-full border border-[#1B5E20] text-[#1B5E20] flex items-center justify-center hover:bg-[#1B5E20] hover:text-white transition"
             >
               <FaChevronLeft />
             </button>
 
-            {/* Dots */}
+            {/* Pagination */}
             <div className="flex items-center gap-3">
               {testimonials.map((_, index) => (
                 <button
                   key={index}
                   onClick={() => setCurrent(index)}
-                  aria-label={`Go to testimonial ${index + 1}`}
+                  aria-label={`Go to slide ${index + 1}`}
                   className={`h-3 rounded-full transition-all duration-300 ${
                     current === index
                       ? "w-8 bg-[#1B5E20]"
@@ -137,19 +176,16 @@ const Testimonials = () => {
               ))}
             </div>
 
+            {/* Next */}
             <button
               onClick={nextSlide}
-              aria-label="Next testimonial"
+              aria-label="Next testimonials"
               className="w-12 h-12 rounded-full border border-[#1B5E20] text-[#1B5E20] flex items-center justify-center hover:bg-[#1B5E20] hover:text-white transition"
             >
               <FaChevronRight />
             </button>
 
           </div>
-
-          <p className="text-center text-sm text-gray-500 mt-5">
-            {current + 1} / {testimonials.length}
-          </p>
 
         </div>
       </div>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -20,13 +21,16 @@ const HERO_IMAGES = [
 
 export default function Hero({ data }) {
   const hero = data?.hero;
+
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+
   const slides = [
     toDisplayImageUrl(hero?.backgroundImage) || HERO_IMAGES[0],
     ...HERO_IMAGES.slice(1),
   ];
 
+  // Auto slide every 5 seconds
   useEffect(() => {
     if (isPaused) return;
 
@@ -35,7 +39,7 @@ export default function Hero({ data }) {
     }, 5000);
 
     return () => window.clearInterval(timer);
-  }, [isPaused, slides.length]);
+  }, [isPaused, slides.length, activeSlide]);
 
   const showSlide = (index) => {
     setActiveSlide((index + slides.length) % slides.length);
@@ -48,6 +52,7 @@ export default function Hero({ data }) {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
+      {/* Background Images */}
       {slides.map((image, index) => (
         <div
           key={`hero-slide-${index}`}
@@ -60,29 +65,44 @@ export default function Hero({ data }) {
           }}
         />
       ))}
+
       <div className="tour-hero__shade" />
+
+      {/* Hero Content */}
       <div className="tour-container tour-hero__content">
-        <p className="tour-kicker">YOUR ADVENTURE, OUR EXPERTISE</p>
+        <p className="tour-kicker">
+          YOUR ADVENTURE, OUR EXPERTISE
+        </p>
+
         <h1>
           {hero?.title || "Explore Uttarakhand"}
           <br />
-          <span>{hero?.subtitle || "with Laviadventure"}</span>
+          <span>
+            {hero?.subtitle || "with Laviadventure"}
+          </span>
         </h1>
+
         <p className="tour-hero__description">
           {hero?.description ||
             "From thrilling treks to peaceful getaways, we craft unforgettable travel experiences in the Himalayas."}
         </p>
+
+        {/* Trust Indicators */}
         <div className="tour-proof">
           <span>
             <MapPin size={14} /> Expert Local Guides
           </span>
+
           <span>
             <CheckCircle2 size={14} /> Best Price Guarantee
           </span>
+
           <span>
             <ShieldCheck size={14} /> Safe & Secure Travel
           </span>
         </div>
+
+        {/* Buttons */}
         <div className="tour-actions">
           <Link
             className="tour-button tour-button--green"
@@ -91,6 +111,7 @@ export default function Hero({ data }) {
             {hero?.primaryButton?.text || "Explore Packages"}
             <ArrowRight size={16} />
           </Link>
+
           <Link
             className="tour-button tour-button--light"
             href={hero?.secondaryButton?.link || "/contact"}
@@ -99,7 +120,10 @@ export default function Hero({ data }) {
           </Link>
         </div>
       </div>
-      <div className="absolute bottom-5 right-5 z-10 flex items-center gap-2 sm:right-8">
+
+      {/* Slider Navigation */}
+      {/* <div className="absolute bottom-5 right-5 z-10 flex items-center gap-2 sm:right-8">
+
         <button
           type="button"
           aria-label="Previous hero image"
@@ -108,6 +132,7 @@ export default function Hero({ data }) {
         >
           <ArrowLeft size={16} />
         </button>
+
         {slides.map((image, index) => (
           <button
             key={`hero-indicator-${index}`}
@@ -122,6 +147,7 @@ export default function Hero({ data }) {
             }`}
           />
         ))}
+
         <button
           type="button"
           aria-label="Next hero image"
@@ -130,7 +156,8 @@ export default function Hero({ data }) {
         >
           <ArrowRight size={16} />
         </button>
-      </div>
+
+      </div> */}
     </section>
   );
 }
