@@ -103,10 +103,18 @@ const getAllDestinations = async (req, res) => {
 // =====================================
 const getDestinationBySlug = async (req, res) => {
   try {
-    const { slug } = req.params;
+    const slug = req.params.slug
+      .toLowerCase()
+      .trim();
+
+    // Convert hyphens to spaces for MongoDB search
+    const formattedSlug = slug.replace(/-/g, " ");
 
     const destination = await Destination.findOne({
-      slug: slug.toLowerCase(),
+      slug: {
+        $regex: `^${formattedSlug}$`,
+        $options: "i"
+      }
     });
 
     if (!destination) {
